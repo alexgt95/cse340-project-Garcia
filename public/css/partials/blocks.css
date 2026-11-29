@@ -382,7 +382,8 @@
     padding: 0 12px;
 }
 
-.contact-form-1 input[type="checkbox"] {
+.contact-form-1 input[type="checkbox"],
+.contact-form-1 input[type="radio"] {
     width: auto;
 }
 
@@ -393,5 +394,44 @@
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* Reviews on a service page and on My Account */
+.reviews {
+    width: 90%;
+    margin: 40px auto;
+}
+
+.review {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--accent3-color);
+}
+
+.review-stars {
+    color: var(--primary-color);
+    font-size: 1.2rem;
+}
+
+.review-meta {
+    font-size: 0.9rem;
+    color: #555555;
+}
+
+.review-delete {
+    padding: 4px 10px;
+    border: 1px solid var(--primary-color);
+    border-radius: 5px;
+    background-color: var(--white-color);
+    color: var(--primary-color);
+    cursor: pointer;
+}
+
+.contact-form-1 h3 {
+    color: var(--black-color);
+}
+
+.rating-option {
+    margin-right: 12px;
     white-space: nowrap;
 }

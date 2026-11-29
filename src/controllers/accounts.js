@@ -1,6 +1,7 @@
 import bcrypt from 'bcrypt';
 import { validationResult, matchedData } from 'express-validator';
 import { createUser, findUserByEmail } from '../models/users.js';
+import { getReviewsByUser } from '../models/reviews.js';
 
 // GET /register
 const showRegister = (req, res) => {
@@ -74,8 +75,9 @@ const processLogout = (req, res, next) => {
 };
 
  // GET /account   (requireLogin runs first, so currentUser always exists here)
-const showAccount = (req, res) => {
-    res.render('account', { title: 'My Account' });
+const showAccount = async (req, res) => {
+    const reviews = await getReviewsByUser(req.session.user.id);
+    res.render('account', { title: 'My Account', reviews });
 };
 
 export { showRegister, processRegister, showLogin, processLogin, processLogout, showAccount };

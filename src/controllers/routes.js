@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { showHome } from './home.js';
-import { showServices, showServiceDetail } from './services.js';
+import { showServices, showServiceDetail, processReview, processDeleteReview } from './services.js';
 import { showBooking } from './appointments.js';
 import { showContact, processContact } from './contact.js';
 import { showRegister, processRegister, showLogin, processLogin, processLogout, showAccount } from './accounts.js';
@@ -12,16 +12,25 @@ import {
 } from './admin.js';
 import { requireLogin, requireRole } from '../middleware/auth.js';
 import {
-    contactRules, registerRules, loginRules, serviceRules, categoryRules
+    contactRules, registerRules, loginRules, serviceRules, categoryRules, reviewRules
 } from '../middleware/validation/forms.js';
 
 const router = Router();
+
+// :id must be a whole number; anything else ("abc") skips to the 404 page.
+// router.param only covers routes on its own router, so both routers use it.
+const numericId = (req, res, next, id) => (/^\d{1,9}$/.test(id) ? next() : next('route'));
+router.param('id', numericId);
 
 // Public pages
 router.get('/', showHome);
 router.get('/services', showServices);
 router.get('/services/:slug', showServiceDetail);
 router.get('/book', showBooking);
+
+// Reviews: clients write them; the author or an admin can delete one
+router.post('/services/:slug/reviews', requireRole('client'), reviewRules, processReview);
+router.post('/reviews/:id/delete', requireLogin, processDeleteReview);
 
 // Contact form
 router.get('/contact', showContact);
@@ -38,9 +47,7 @@ router.get('/account', requireLogin, showAccount);
 // Admin only: one sub-router, guarded once, mounted at /admin
 const admin = Router();
 admin.use(requireRole('admin'));
-
-// :id must be a whole number; anything else ("abc") skips to the 404 page
-admin.param('id', (req, res, next, id) => (/^\d{1,9}$/.test(id) ? next() : next('route')));
+admin.param('id', numericId);
 
 admin.get('/', showDashboard);
 

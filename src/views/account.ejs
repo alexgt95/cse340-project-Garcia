@@ -1,15 +1,57 @@
 <%- include('partials/header') %>
-        <h1 class="primary-heading">My Account</h1>
+    <h1 class="primary-heading">My Account</h1>
 
-        <main>
-            <section class="contact-form-1">
-                <h2 class="primary-heading">Hello, <%= currentUser.name %></h2>
-                <dl class="account-details">
-                    <dt>Email</dt>
-                    <dd><%= currentUser.email %></dd>
-                    <dt>Role</dt>
-                    <dd><%= currentUser.role %></dd>
-                </dl>
+    <main>
+        <section class="contact-form-1">
+            <h2 class="primary-heading">Hello, <%= currentUser.name %>
+            </h2>
+            <dl class="account-details">
+                <dt>Email</dt>
+                <dd>
+                    <%= currentUser.email %>
+                </dd>
+                <dt>Role</dt>
+                <dd>
+                    <%= currentUser.role %>
+                </dd>
+            </dl>
+        </section>
+
+        <% if (currentUser.role==='client' ) { %>
+            <section class="reviews">
+                <h2>My reviews</h2>
+                <% if (reviews.length===0) { %>
+                    <p>You haven't reviewed any services yet. <a href="/services">Browse services</a></p>
+                    <% } %>
+                        <% reviews.forEach(review=> { %>
+                            <article class="review">
+                                <h3>
+                                    <% if (review.service_active) { %>
+                                        <a href="/services/<%= review.service_slug %>#reviews">
+                                            <%= review.service_name %>
+                                        </a>
+                                        <% } else { %>
+                                            <%= review.service_name %> (no longer offered)
+                                                <% } %>
+                                </h3>
+                                <p class="review-stars">
+                                    <span aria-hidden="true">
+                                        <%= '★' .repeat(review.rating) %>
+                                            <%= '☆' .repeat(5 - review.rating) %>
+                                    </span>
+                                    <span class="visually-hidden">
+                                        <%= review.rating %> out of 5 stars
+                                    </span>
+                                </p>
+                                <p>
+                                    <%= review.comment %>
+                                </p>
+                                <p class="review-meta">
+                                    <%= review.created_at.toLocaleDateString('en-US') %>
+                                </p>
+                            </article>
+                            <% }) %>
             </section>
-        </main>
-<%- include('partials/footer') %>
+            <% } %>
+    </main>
+    <%- include('partials/footer') %>

@@ -78,3 +78,19 @@ FROM (VALUES
 ) AS v(name, email, role)
 JOIN roles r ON r.name = v.role
 ON CONFLICT (email) DO NOTHING;
+
+
+-- ── Reviews ────────────────────────────────────────────────────
+-- Clients rate a service from 1 to 5 stars and leave a comment.
+-- UNIQUE (service_id, user_id): one review per client per service.
+-- Deleting a service or a user also deletes their reviews (CASCADE).
+CREATE TABLE IF NOT EXISTS reviews (
+    id         SERIAL PRIMARY KEY,
+    service_id INTEGER NOT NULL REFERENCES services(id) ON DELETE CASCADE,
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    rating     SMALLINT NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    comment    TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (service_id, user_id)
+);

@@ -102,4 +102,14 @@ const categoryRules = [
         .matches(/[a-z0-9]/i).withMessage('Category names must include letters or numbers.')
 ];
 
-export { contactRules, registerRules, loginRules, serviceRules, categoryRules };
+// Rules for the review form on a service page
+const reviewRules = [
+    body('rating')
+        .isInt({ min: 1, max: 5 }).withMessage('Please choose from 1 to 5 stars.')
+        .toInt(),
+    body('comment')
+        .trim()
+        .isLength({ min: 10, max: 1000 }).withMessage('Your review must be between 10 and 1000 characters.')
+];
+
+export { contactRules, registerRules, loginRules, serviceRules, categoryRules, reviewRules };
