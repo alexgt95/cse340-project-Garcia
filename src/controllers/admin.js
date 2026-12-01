@@ -97,8 +97,13 @@ const processEditService = async (req, res, next) => {
 
 // POST /admin/services/:id/delete
 const processDeleteService = async (req, res) => {
-    await deleteService(req.params.id);
-    req.flash('success', 'The service was deleted.');
+    try {
+        await deleteService(req.params.id);
+        req.flash('success', 'The service was deleted.');
+    } catch (err) {
+        if (err.code !== RESTRICT_VIOLATION) throw err;
+        req.flash('error', 'This service has appointments, so it cannot be deleted. Edit it and uncheck "Show this service" to hide it instead.');
+    }
     res.redirect('/admin/services');
 };
 

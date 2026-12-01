@@ -1,7 +1,9 @@
 import { Router } from 'express';
 import { showHome } from './home.js';
 import { showServices, showServiceDetail, processReview, processDeleteReview } from './services.js';
-import { showBooking } from './appointments.js';
+import {
+    showBooking, processBooking, showAppointments, showAppointment, processStatusChange
+} from './appointments.js';
 import { showContact, processContact } from './contact.js';
 import { showRegister, processRegister, showLogin, processLogin, processLogout, showAccount } from './accounts.js';
 import {
@@ -12,7 +14,8 @@ import {
 } from './admin.js';
 import { requireLogin, requireRole } from '../middleware/auth.js';
 import {
-    contactRules, registerRules, loginRules, serviceRules, categoryRules, reviewRules
+    contactRules, registerRules, loginRules, serviceRules, categoryRules, reviewRules,
+    bookingRules, statusRules
 } from '../middleware/validation/forms.js';
 
 const router = Router();
@@ -26,11 +29,18 @@ router.param('id', numericId);
 router.get('/', showHome);
 router.get('/services', showServices);
 router.get('/services/:slug', showServiceDetail);
-router.get('/book', showBooking);
 
 // Reviews: clients write them; the author or an admin can delete one
 router.post('/services/:slug/reviews', requireRole('client'), reviewRules, processReview);
 router.post('/reviews/:id/delete', requireLogin, processDeleteReview);
+
+// Appointments: anyone sees the booking page, clients book,
+// clients cancel their own, stylists and admins confirm/complete/cancel any
+router.get('/book', showBooking);
+router.post('/book', requireRole('client'), bookingRules, processBooking);
+router.get('/appointments', requireLogin, showAppointments);
+router.get('/appointments/:id', requireLogin, showAppointment);
+router.post('/appointments/:id/status', requireLogin, statusRules, processStatusChange);
 
 // Contact form
 router.get('/contact', showContact);

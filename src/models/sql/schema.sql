@@ -74,7 +74,8 @@ SELECT v.name, v.email, '$2b$10$un71q3NJbabF1Dr3pLh7j.hdzBz/mDONV81zP7tyBo3HVCOf
 FROM (VALUES
     ('Salon Admin',    'admin@example.com',   'admin'),
     ('Sample Stylist', 'stylist@example.com', 'stylist'),
-    ('Test Client',    'client@example.com',  'client')
+    ('Test Client',    'client@example.com',  'client'),
+    ('Second Client',  'client2@example.com', 'client')
 ) AS v(name, email, role)
 JOIN roles r ON r.name = v.role
 ON CONFLICT (email) DO NOTHING;
@@ -93,4 +94,34 @@ CREATE TABLE IF NOT EXISTS reviews (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     UNIQUE (service_id, user_id)
+);
+
+-- ── Appointments (the workflow) ────────────────────────────────
+-- requested → confirmed → completed, and requested/confirmed → cancelled.
+-- price is copied from service_prices when booking, so later price changes
+-- don't alter appointments already made.
+-- starts_at is the salon's local wall-clock time (no time zone).
+-- A service with appointments can't be deleted (RESTRICT): hide it instead.
+CREATE TABLE IF NOT EXISTS appointments (
+    id          SERIAL PRIMARY KEY,
+    client_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    service_id  INTEGER NOT NULL REFERENCES services(id) ON DELETE RESTRICT,
+    hair_length VARCHAR(10) NOT NULL CHECK (hair_length IN ('short', 'mid', 'long')),
+    price       NUMERIC(7, 2) NOT NULL CHECK (price >= 0),
+    starts_at   TIMESTAMP NOT NULL,
+    notes       TEXT,
+    status      VARCHAR(20) NOT NULL DEFAULT 'requested'
+                CHECK (status IN ('requested', 'confirmed', 'completed', 'cancelled')),
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- One row per status change: who moved it, when, and an optional note
+CREATE TABLE IF NOT EXISTS appointment_history (
+    id             SERIAL PRIMARY KEY,
+    appointment_id INTEGER NOT NULL REFERENCES appointments(id) ON DELETE CASCADE,
+    status         VARCHAR(20) NOT NULL,
+    changed_by     INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    note           TEXT,
+    changed_at     TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

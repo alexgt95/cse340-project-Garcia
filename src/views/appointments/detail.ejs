@@ -1,0 +1,57 @@
+<%- include('../partials/header') %>
+        <p class="back-link"><a href="/appointments">← All appointments</a></p>
+        <h1 class="primary-heading">Appointment #<%= appointment.id %></h1>
+
+        <main>
+            <section class="admin-section">
+                <dl class="account-details">
+                    <dt>Status</dt>
+                    <dd><span class="status status-<%= appointment.status %>"><%= appointment.status %></span></dd>
+                    <dt>When</dt>
+                    <dd><%= appointment.starts_at.toLocaleString('en-US', { dateStyle: 'full', timeStyle: 'short' }) %></dd>
+                    <dt>Service</dt>
+                    <dd><%= appointment.service_name %>, <%= appointment.hair_length %> hair</dd>
+                    <dt>Price</dt>
+                    <dd>$<%= appointment.price %></dd>
+                    <dt>Client</dt>
+                    <dd><%= appointment.client_name %> (<%= appointment.client_email %>)</dd>
+                    <% if (appointment.notes) { %>
+                        <dt>Notes</dt>
+                        <dd><%= appointment.notes %></dd>
+                    <% } %>
+                </dl>
+            </section>
+
+            <% if (actions.length > 0) { %>
+                <section class="admin-section">
+                    <h2>Update status</h2>
+                    <% actions.forEach(status => { %>
+                        <form class="inline-form" action="/appointments/<%= appointment.id %>/status" method="post"
+                              onsubmit="return confirm('Mark this appointment as <%= status %>?')">
+                            <input type="hidden" name="status" value="<%= status %>">
+                            <label class="visually-hidden" for="note-<%= status %>">Note for <%= status %></label>
+                            <input type="text" id="note-<%= status %>" name="note" maxlength="500" placeholder="Note (optional)">
+                            <button type="submit">
+                                <%= { confirmed: 'Confirm', completed: 'Mark as completed', cancelled: 'Cancel appointment' }[status] %>
+                            </button>
+                        </form>
+                    <% }) %>
+                </section>
+            <% } %>
+
+            <section class="admin-section">
+                <h2>History</h2>
+                <ol class="history">
+                    <% history.forEach(entry => { %>
+                        <li>
+                            <span class="status status-<%= entry.status %>"><%= entry.status %></span>
+                            <%= entry.changed_at.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) %>
+                            by <%= entry.changed_by_name ?? 'a deleted account' %>
+                            <% if (entry.changed_by_role) { %>(<%= entry.changed_by_role %>)<% } %>
+                            <% if (entry.note) { %><p class="review-meta">Note: <%= entry.note %></p><% } %>
+                        </li>
+                    <% }) %>
+                </ol>
+            </section>
+        </main>
+<%- include('../partials/footer') %>

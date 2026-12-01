@@ -1,6 +1,7 @@
 import { body } from 'express-validator';
 import { emailExists } from '../../models/users.js';
-import { getCategories, listServiceImages } from '../../models/services.js';
+import { getAllServices, getCategories, listServiceImages } from '../../models/services.js';
+import { TIME_SLOTS } from '../../models/appointments.js';
 
 // Rules for the contact form. Sanitizers (trim, toLowerCase) clean the value first;
 // validators (notEmpty, isEmail, isLength) then check it. Each failure adds a message.
@@ -112,4 +113,46 @@ const reviewRules = [
         .isLength({ min: 10, max: 1000 }).withMessage('Your review must be between 10 and 1000 characters.')
 ];
 
-export { contactRules, registerRules, loginRules, serviceRules, categoryRules, reviewRules };
+// Today as "YYYY-MM-DD" on the server's clock.
+// ponytail: server time zone (UTC on Render); harmless because bookings start tomorrow.
+const today = () => new Date().toLocaleDateString('en-CA');
+
+// Rules for the booking form
+const bookingRules = [
+    body('service_id')
+        .toInt()
+        .custom(async (id) => {
+            const services = await getAllServices();   // active services only
+            if (!services.some((service) => service.id === id)) {
+                throw new Error('Please choose a service.');
+            }
+        }),
+    body('hair_length')
+        .isIn(['short', 'mid', 'long']).withMessage('Please choose a hair length.'),
+    body('date')
+        .isDate({ format: 'YYYY-MM-DD', strictMode: true }).withMessage('Please choose a date.').bail()
+        .custom((date) => {
+            if (date <= today()) throw new Error('Please choose a day from tomorrow on.');
+            if (new Date(`${date}T12:00`).getDay() === 0) throw new Error('We are closed on Sundays.');
+            return true;
+        }),
+    body('time')
+        .isIn(TIME_SLOTS).withMessage('Please choose a time from the list.'),
+    body('notes')
+        .trim()
+        .isLength({ max: 500 }).withMessage('Notes must be 500 characters or fewer.')
+];
+
+// Rules for moving an appointment to its next status
+const statusRules = [
+    body('status')
+        .isIn(['confirmed', 'completed', 'cancelled']).withMessage('Unknown status.'),
+    body('note')
+        .trim()
+        .isLength({ max: 500 }).withMessage('Notes must be 500 characters or fewer.')
+];
+
+export {
+    contactRules, registerRules, loginRules, serviceRules, categoryRules, reviewRules,
+    bookingRules, statusRules
+};

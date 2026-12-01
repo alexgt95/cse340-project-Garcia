@@ -1,0 +1,52 @@
+<%- include('../partials/header') %>
+        <h1 class="primary-heading"><%= title %></h1>
+
+        <main>
+            <% if (staff) { %>
+                <form class="inline-form admin-links" action="/appointments" method="get">
+                    <label for="status">Show:</label>
+                    <select id="status" name="status">
+                        <option value="">All</option>
+                        <% statuses.forEach(status => { %>
+                            <option value="<%= status %>" <%= status === selectedStatus ? 'selected' : '' %>><%= status %></option>
+                        <% }) %>
+                    </select>
+                    <button type="submit">Filter</button>
+                </form>
+            <% } else { %>
+                <nav class="admin-links" aria-label="Booking">
+                    <a href="/book">+ Book an appointment</a>
+                </nav>
+            <% } %>
+
+            <section class="admin-section">
+                <% if (appointments.length === 0) { %>
+                    <p>No appointments to show.</p>
+                <% } else { %>
+                    <table class="admin-table">
+                        <caption><%= appointments.length %> <%= appointments.length === 1 ? 'appointment' : 'appointments' %></caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">When</th>
+                                <th scope="col">Service</th>
+                                <% if (staff) { %><th scope="col">Client</th><% } %>
+                                <th scope="col">Status</th>
+                                <th scope="col">Details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% appointments.forEach(appointment => { %>
+                                <tr>
+                                    <td><%= appointment.starts_at.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) %></td>
+                                    <td><%= appointment.service_name %> (<%= appointment.hair_length %>)</td>
+                                    <% if (staff) { %><td><%= appointment.client_name %></td><% } %>
+                                    <td><span class="status status-<%= appointment.status %>"><%= appointment.status %></span></td>
+                                    <td class="admin-actions"><a href="/appointments/<%= appointment.id %>">View #<%= appointment.id %></a></td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                <% } %>
+            </section>
+        </main>
+<%- include('../partials/footer') %>
