@@ -7,7 +7,7 @@ import {
 import { showContact, processContact } from './contact.js';
 import { showRegister, processRegister, showLogin, processLogin, processLogout, showAccount } from './accounts.js';
 import {
-    showDashboard,
+    showDashboard, processRoleChange, showMessages, processMessageStatus,
     showAdminServices, showNewService, processNewService,
     showEditService, processEditService, processDeleteService,
     showAdminCategories, processNewCategory, processEditCategory, processDeleteCategory
@@ -15,7 +15,7 @@ import {
 import { requireLogin, requireRole } from '../middleware/auth.js';
 import {
     contactRules, registerRules, loginRules, serviceRules, categoryRules, reviewRules,
-    bookingRules, statusRules
+    bookingRules, statusRules, messageStatusRules, roleRules
 } from '../middleware/validation/forms.js';
 
 const router = Router();
@@ -60,6 +60,10 @@ admin.use(requireRole('admin'));
 admin.param('id', numericId);
 
 admin.get('/', showDashboard);
+admin.post('/users/:id/role', roleRules, processRoleChange);
+
+admin.get('/messages', showMessages);
+admin.post('/messages/:id/status', messageStatusRules, processMessageStatus);
 
 admin.get('/services', showAdminServices);
 admin.get('/services/new', showNewService);

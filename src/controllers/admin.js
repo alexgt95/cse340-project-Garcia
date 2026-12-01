@@ -1,5 +1,10 @@
 import { validationResult, matchedData } from 'express-validator';
-import { getAllUsers } from '../models/users.js';
+import { ROLES, getAllUsers, getUserById, changeUserRole } from '../models/users.js';
+import { NEXT_STATUSES, countAppointmentsByStatus } from '../models/appointments.js';
+import {
+    NEXT_MESSAGE_STATUSES, getContactMessages, getContactMessageById,
+    changeContactMessageStatus, countContactMessagesByStatus
+} from '../models/contact.js';
 import {
     getCategories, getServicesForAdmin, getServiceById, listServiceImages,
     createService, updateService, deleteService,
@@ -14,8 +19,92 @@ const RESTRICT_VIOLATION = '23001';   // ON DELETE RESTRICT: other rows still us
 
 // GET /admin
 const showDashboard = async (req, res) => {
-    const users = await getAllUsers();
-    res.render('admin/dashboard', { title: 'Admin Dashboard', users });
+    // The three queries don't depend on each other, so they run at the same time
+    const [users, appointmentCounts, messageCounts] = await Promise.all([
+        getAllUsers(),
+        countAppointmentsByStatus(),
+        countContactMessagesByStatus()
+    ]);
+    res.render('admin/dashboard', {
+        title: 'Admin Dashboard',
+        users,
+        roles: ROLES,
+        appointmentStatuses: Object.keys(NEXT_STATUSES),
+        appointmentCounts,
+        messageStatuses: Object.keys(NEXT_MESSAGE_STATUSES),
+        messageCounts
+    });
+};
+
+// POST /admin/users/:id/role
+const processRoleChange = async (req, res, next) => {
+    const user = await getUserById(req.params.id);
+    if (!user) return next();
+
+    // ponytail: blocks only your own account, so the site always keeps at least this admin.
+    // To let admins demote themselves, check first that another admin exists.
+    if (user.id === req.session.user.id) {
+        req.flash('error', "You can't change your own role.");
+        return res.redirect('/admin');
+    }
+
+    const result = validationResult(req);
+    if (!result.isEmpty()) {
+        req.flash('error', result.array()[0].msg);
+        return res.redirect('/admin');
+    }
+
+    const { role } = matchedData(req);
+    if (role === user.role) {
+        req.flash('success', `${user.name} is already a ${role}.`);
+        return res.redirect('/admin');
+    }
+
+    await changeUserRole(user.id, role);
+    req.flash('success', `${user.name} is now a ${role}. They were logged out and will get the new role when they log in again.`);
+    res.redirect('/admin');
+};
+
+// ── Contact messages ───────────────────────────────────────────
+
+// GET /admin/messages   (?status=received shows only new ones)
+const showMessages = async (req, res) => {
+    const statuses = Object.keys(NEXT_MESSAGE_STATUSES);
+    const selected = statuses.includes(req.query.status) ? req.query.status : null;
+    const messages = await getContactMessages(selected);
+    res.render('admin/messages', {
+        title: 'Contact Messages',
+        messages,
+        statuses,
+        selectedStatus: selected ?? '',
+        nextStatuses: NEXT_MESSAGE_STATUSES
+    });
+};
+
+// POST /admin/messages/:id/status
+const processMessageStatus = async (req, res, next) => {
+    const message = await getContactMessageById(req.params.id);
+    if (!message) return next();
+
+    const result = validationResult(req);
+    if (!result.isEmpty()) {
+        req.flash('error', result.array()[0].msg);
+        return res.redirect('/admin/messages');
+    }
+
+    const { status } = matchedData(req);
+    if (!NEXT_MESSAGE_STATUSES[message.status].includes(status)) {
+        req.flash('error', `A ${message.status} message can't be marked ${status}.`);
+        return res.redirect('/admin/messages');
+    }
+
+    const changed = await changeContactMessageStatus(message.id, message.status, status);
+    if (changed) {
+        req.flash('success', `The message from ${message.name} is now ${status}.`);
+    } else {
+        req.flash('error', 'Someone else updated this message a moment ago. Please check it again.');
+    }
+    res.redirect('/admin/messages');
 };
 
 // ── Services ───────────────────────────────────────────────────
@@ -155,7 +244,7 @@ const processDeleteCategory = async (req, res) => {
 };
 
 export {
-    showDashboard,
+    showDashboard, processRoleChange, showMessages, processMessageStatus,
     showAdminServices, showNewService, processNewService,
     showEditService, processEditService, processDeleteService,
     showAdminCategories, processNewCategory, processEditCategory, processDeleteCategory

@@ -94,8 +94,15 @@ const changeAppointmentStatus = (id, from, to, userId, note) => transaction(asyn
     return true;
 });
 
+// { requested: 2, confirmed: 5 } — statuses with no appointments are missing (show them as 0)
+const countAppointmentsByStatus = async () => {
+    const sql = 'SELECT status, COUNT(*)::int AS total FROM appointments GROUP BY status';
+    const result = await db.query(sql);
+    return Object.fromEntries(result.rows.map((row) => [row.status, row.total]));
+};
+
 export {
-    NEXT_STATUSES, TIME_SLOTS,
+    NEXT_STATUSES, TIME_SLOTS, countAppointmentsByStatus,
     getAppointmentsForClient, getAllAppointments, getAppointmentById, getAppointmentHistory,
     createAppointment, changeAppointmentStatus
 };

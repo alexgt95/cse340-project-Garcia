@@ -1,5 +1,5 @@
 import { body } from 'express-validator';
-import { emailExists } from '../../models/users.js';
+import { emailExists, ROLES } from '../../models/users.js';
 import { getAllServices, getCategories, listServiceImages } from '../../models/services.js';
 import { TIME_SLOTS } from '../../models/appointments.js';
 
@@ -152,7 +152,19 @@ const statusRules = [
         .isLength({ max: 500 }).withMessage('Notes must be 500 characters or fewer.')
 ];
 
+// Rules for moving a contact message to its next status (admin)
+const messageStatusRules = [
+    body('status')
+        .isIn(['replied', 'closed']).withMessage('Unknown status.')
+];
+
+// Rules for changing an account's role (admin)
+const roleRules = [
+    body('role')
+        .isIn(ROLES).withMessage('Please choose a role.')
+];
+
 export {
     contactRules, registerRules, loginRules, serviceRules, categoryRules, reviewRules,
-    bookingRules, statusRules
+    bookingRules, statusRules, messageStatusRules, roleRules
 };
