@@ -1,0 +1,67 @@
+<%- include('partials/header') %>
+        <h1 class="primary-heading">Book an Appointment</h1>
+
+        <main>
+            <section class="contact-form-1">
+                <% if (!currentUser) { %>
+                    <p><a href="/login">Log in</a> or <a href="/register">create an account</a> to book an appointment.</p>
+                <% } else if (currentUser.role !== 'client') { %>
+                    <p>Only client accounts can book. See the schedule in <a href="/appointments">Appointments</a>.</p>
+                <% } else { %>
+                    <form action="/book" method="post">
+                        <p>
+                            <label for="service_id">Service:</label>
+                            <select id="service_id" name="service_id" required
+                                    <%= errors.service_id ? 'aria-invalid=true aria-describedby=service-error' : '' %>>
+                                <option value="">Choose a service</option>
+                                <% services.forEach(service => { %>
+                                    <option value="<%= service.id %>" <%= Number(values.service_id) === service.id ? 'selected' : '' %>>
+                                        <%= service.name %> (short $<%= service.prices.short %> · mid $<%= service.prices.mid %> · long $<%= service.prices.long %>)
+                                    </option>
+                                <% }) %>
+                            </select>
+                            <% if (errors.service_id) { %><span class="field-error" id="service-error"><%= errors.service_id.msg %></span><% } %>
+                        </p>
+                        <p>
+                            <label for="hair_length">Hair length:</label>
+                            <select id="hair_length" name="hair_length" required
+                                    <%= errors.hair_length ? 'aria-invalid=true aria-describedby=length-error' : '' %>>
+                                <option value="">Choose a length</option>
+                                <% [['short', 'Short'], ['mid', 'Mid length'], ['long', 'Long']].forEach(([value, label]) => { %>
+                                    <option value="<%= value %>" <%= values.hair_length === value ? 'selected' : '' %>><%= label %></option>
+                                <% }) %>
+                            </select>
+                            <% if (errors.hair_length) { %><span class="field-error" id="length-error"><%= errors.hair_length.msg %></span><% } %>
+                        </p>
+                        <p>
+                            <label for="date">Date (Monday to Saturday):</label>
+                            <input type="date" id="date" name="date" required min="<%= tomorrow %>"
+                                   value="<%= values.date ?? '' %>" <%= errors.date ? 'aria-invalid=true aria-describedby=date-error' : '' %>>
+                            <% if (errors.date) { %><span class="field-error" id="date-error"><%= errors.date.msg %></span><% } %>
+                        </p>
+                        <p>
+                            <label for="time">Time:</label>
+                            <select id="time" name="time" required
+                                    <%= errors.time ? 'aria-invalid=true aria-describedby=time-error' : '' %>>
+                                <option value="">Choose a time</option>
+                                <% timeSlots.forEach(slot => { %>
+                                    <option value="<%= slot %>" <%= values.time === slot ? 'selected' : '' %>><%= slot %></option>
+                                <% }) %>
+                            </select>
+                            <% if (errors.time) { %><span class="field-error" id="time-error"><%= errors.time.msg %></span><% } %>
+                        </p>
+                        <p>
+                            <label for="notes">Notes for your stylist (optional):</label>
+                            <textarea id="notes" name="notes" maxlength="500"
+                                      <%= errors.notes ? 'aria-invalid=true aria-describedby=notes-error' : '' %>><%= values.notes ?? '' %></textarea>
+                            <% if (errors.notes) { %><span class="field-error" id="notes-error"><%= errors.notes.msg %></span><% } %>
+                        </p>
+                        <p class="button-1">
+                            <button class="btn" type="submit">Request appointment</button>
+                        </p>
+                    </form>
+                    <p>We will confirm your request soon. Follow it in <a href="/appointments">My Appointments</a>.</p>
+                <% } %>
+            </section>
+        </main>
+<%- include('partials/footer') %>

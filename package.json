@@ -1,0 +1,28 @@
+{
+  "name": "jhovannas-hair-salon",
+  "version": "1.0.0",
+  "description": "Server-rendered hair salon site with bookings, reviews and an admin dashboard (CSE 340 final project)",
+  "private": true,
+  "type": "module",
+  "main": "server.js",
+    "engines": {
+    "node": "24.x"
+  },
+  "packageManager": "pnpm@12.4.1",
+  "scripts": {
+    "dev": "nodemon --env-file=.env server.js",
+    "start": "node --env-file-if-exists=.env server.js"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "connect-pg-simple": "^10.0.0",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "express-validator": "^7.3.2",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

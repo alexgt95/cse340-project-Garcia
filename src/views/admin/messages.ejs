@@ -1,0 +1,60 @@
+<%- include('../partials/header') %>
+        <h1 class="primary-heading">Contact Messages</h1>
+
+        <main>
+            <nav class="admin-links" aria-label="Admin sections">
+                <a href="/admin">Dashboard</a>
+            </nav>
+
+            <form class="inline-form admin-links" action="/admin/messages" method="get">
+                <label for="status">Show:</label>
+                <select id="status" name="status">
+                    <option value="">All</option>
+                    <% statuses.forEach(status => { %>
+                        <option value="<%= status %>" <%= status === selectedStatus ? 'selected' : '' %>><%= status %></option>
+                    <% }) %>
+                </select>
+                <button type="submit">Filter</button>
+            </form>
+
+            <section class="admin-section">
+                <% if (messages.length === 0) { %>
+                    <p>No messages to show.</p>
+                <% } else { %>
+                    <table class="admin-table">
+                        <caption><%= messages.length %> <%= messages.length === 1 ? 'message' : 'messages' %></caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Received</th>
+                                <th scope="col">From</th>
+                                <th scope="col">Message</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% messages.forEach(message => { %>
+                                <tr>
+                                    <td><%= message.created_at.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) %></td>
+                                    <td>
+                                        <%= message.name %><br>
+                                        <a href="mailto:<%= message.email %>?subject=<%= encodeURIComponent("Re: your message to Jhovanna's Hair Salon") %>"><%= message.email %></a>
+                                    </td>
+                                    <td class="message-text"><%= message.message %></td>
+                                    <td><span class="status status-<%= message.status %>"><%= message.status %></span></td>
+                                    <td class="admin-actions">
+                                        <% nextStatuses[message.status].forEach(status => { %>
+                                            <form action="/admin/messages/<%= message.id %>/status" method="post">
+                                                <input type="hidden" name="status" value="<%= status %>">
+                                                <button type="submit"><%= { replied: 'Mark as replied', closed: 'Close' }[status] %></button>
+                                            </form>
+                                        <% }) %>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                <% } %>
+            </section>
+        </main>
+<%- include('../partials/footer') %>

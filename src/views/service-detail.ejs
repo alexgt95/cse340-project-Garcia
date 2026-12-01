@@ -1,0 +1,132 @@
+<%- include('partials/header') %>
+    <p class="back-link"><a href="/services">← All services</a></p>
+    <h1 class="primary-heading">
+        <%= service.name %>
+    </h1>
+
+    <main>
+        <section class="service-card">
+            <div class="service-image">
+                <picture style="display: contents;">
+                    <source srcset="<%= service.image_url.replace(/\.jpg$/, '.webp') %>" type="image/webp">
+                    <img src="<%= service.image_url %>" alt="<%= service.name %>">
+                </picture>
+            </div>
+            <div class="service-info">
+                <div class="service-category">
+                    <a href="/services?category=<%= service.category_slug %>">
+                        <%= service.category_name %>
+                    </a>
+                </div>
+                <p class="service-description">
+                    <%= service.description %>
+                </p>
+                <p class="service-duration"><strong>Duration:</strong>
+                    <%= service.duration_minutes %> min
+                </p>
+
+                <table class="price-table">
+                    <caption>Price by hair length</caption>
+                    <tr>
+                        <th scope="row">Short</th>
+                        <td>$<%= service.prices.short %>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Mid length</th>
+                        <td>$<%= service.prices.mid %>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Long</th>
+                        <td>$<%= service.prices.long %>
+                        </td>
+                    </tr>
+                </table>
+
+                <%- include('partials/book-form', { service }) %>
+            </div>
+        </section>
+
+        <section id="reviews" class="reviews">
+            <h2>Reviews</h2>
+            <% if (reviews.length===0) { %>
+                <p>No reviews yet.</p>
+                <% } else { %>
+                    <p class="review-summary">
+                        <%= average.toFixed(1) %> out of 5 stars · <%= reviews.length %>
+                                <%= reviews.length===1 ? 'review' : 'reviews' %>
+                    </p>
+                    <% } %>
+
+                        <% reviews.forEach(review=> { %>
+                            <article class="review">
+                                <p class="review-stars">
+                                    <span aria-hidden="true">
+                                        <%= '★' .repeat(review.rating) %>
+                                            <%= '☆' .repeat(5 - review.rating) %>
+                                    </span>
+                                    <span class="visually-hidden">
+                                        <%= review.rating %> out of 5 stars
+                                    </span>
+                                </p>
+                                <p>
+                                    <%= review.comment %>
+                                </p>
+                                <p class="review-meta">
+                                    <%= review.author %> · <%= review.created_at.toLocaleDateString('en-US') %>
+                                </p>
+                                <% if (currentUser && (currentUser.id===review.user_id || currentUser.role==='admin' ))
+                                    { %>
+                                    <form action="/reviews/<%= review.id %>/delete" method="post"
+                                        onsubmit="return confirm('Delete this review?')">
+                                        <button class="review-delete" type="submit">Delete review</button>
+                                    </form>
+                                    <% } %>
+                            </article>
+                            <% }) %>
+
+                                <% if (currentUser?.role==='client' ) { %>
+                                    <form class="contact-form-1" action="/services/<%= service.slug %>/reviews#reviews"
+                                        method="post">
+                                        <h3>
+                                            <%= myReview ? 'Edit your review' : 'Write a review' %>
+                                        </h3>
+                                        <fieldset <%=errors.rating ? 'aria-describedby=rating-error' : '' %>>
+                                            <legend>Your rating</legend>
+                                            <% [5, 4, 3, 2, 1].forEach(stars=> { %>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="rating" value="<%= stars %>" required
+                                                        <%=Number(values.rating)===stars ? 'checked' : '' %>>
+                                                    <%= stars %> ★
+                                                </label>
+                                                <% }) %>
+                                        </fieldset>
+                                        <% if (errors.rating) { %><span class="field-error" id="rating-error">
+                                                <%= errors.rating.msg %>
+                                            </span>
+                                            <% } %>
+                                                <p>
+                                                    <label for="comment">Your review:</label>
+                                                    <textarea id="comment" name="comment" required minlength="10"
+                                                        maxlength="1000" <%=errors.comment
+                                                        ? 'aria-invalid=true aria-describedby=comment-error' : ''
+                                                        %>><%= values.comment ?? '' %></textarea>
+                                                    <% if (errors.comment) { %><span class="field-error"
+                                                            id="comment-error">
+                                                            <%= errors.comment.msg %>
+                                                        </span>
+                                                        <% } %>
+                                                </p>
+                                                <p class="button-1">
+                                                    <button class="btn" type="submit">
+                                                        <%= myReview ? 'Update review' : 'Post review' %>
+                                                    </button>
+                                                </p>
+                                    </form>
+                                    <% } else if (!currentUser) { %>
+                                        <p><a href="/login">Log in</a> as a client to leave a review.</p>
+                                        <% } %>
+        </section>
+    </main>
+    <%- include('partials/footer') %>

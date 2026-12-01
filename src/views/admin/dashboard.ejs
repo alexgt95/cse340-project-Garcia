@@ -1,0 +1,72 @@
+<%- include('../partials/header') %>
+        <h1 class="primary-heading">Admin Dashboard</h1>
+
+        <main>
+            <nav class="admin-links" aria-label="Admin sections">
+                <a href="/appointments">Appointments</a>
+                <a href="/admin/messages">Contact messages</a>
+                <a href="/admin/services">Manage services</a>
+                <a href="/admin/categories">Manage categories</a>
+            </nav>
+
+            <section class="admin-section">
+                <h2 class="primary-heading">Appointments</h2>
+                <ul class="stats">
+                    <% appointmentStatuses.forEach(status => { %>
+                        <li><a href="/appointments?status=<%= status %>"><span class="stat-number"><%= appointmentCounts[status] ?? 0 %></span> <span class="status status-<%= status %>"><%= status %></span></a></li>
+                    <% }) %>
+                </ul>
+
+                <h2 class="primary-heading">Contact messages</h2>
+                <ul class="stats">
+                    <% messageStatuses.forEach(status => { %>
+                        <li><a href="/admin/messages?status=<%= status %>"><span class="stat-number"><%= messageCounts[status] ?? 0 %></span> <span class="status status-<%= status %>"><%= status %></span></a></li>
+                    <% }) %>
+                </ul>
+            </section>
+
+            <section class="admin-section">
+                <h2 class="primary-heading">Users</h2>
+                <ul class="stats">
+                    <% roles.forEach(role => { %>
+                        <li><span class="stat-number"><%= users.filter(user => user.role === role).length %></span> <%= role %>s</li>
+                    <% }) %>
+                </ul>
+                <table class="admin-table">
+                    <caption>All accounts (<%= users.length %>)</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Name</th>
+                            <th scope="col">Email</th>
+                            <th scope="col">Role</th>
+                            <th scope="col">Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% users.forEach(user => { %>
+                            <tr>
+                                <td><%= user.name %></td>
+                                <td><%= user.email %></td>
+                                <td>
+                                    <% if (user.id === currentUser.id) { %>
+                                        <%= user.role %> (you)
+                                    <% } else { %>
+                                        <form class="inline-form" action="/admin/users/<%= user.id %>/role" method="post">
+                                            <label class="visually-hidden" for="role-<%= user.id %>">Role for <%= user.name %></label>
+                                            <select id="role-<%= user.id %>" name="role">
+                                                <% roles.forEach(role => { %>
+                                                    <option value="<%= role %>" <%= role === user.role ? 'selected' : '' %>><%= role %></option>
+                                                <% }) %>
+                                            </select>
+                                            <button type="submit">Save</button>
+                                        </form>
+                                    <% } %>
+                                </td>
+                                <td><%= user.created_at.toLocaleDateString('en-US') %></td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </section>
+        </main>
+<%- include('../partials/footer') %>
