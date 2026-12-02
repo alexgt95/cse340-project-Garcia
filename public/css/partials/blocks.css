@@ -173,16 +173,6 @@
     text-align: center;
 }
 
-#feedback {
-    display: none;
-    padding: 10px;
-    margin: 10px 0;
-    background-color: #ffffff;
-    color: var(--primary-color);
-    border-radius: 5px;
-    text-align: center;
-}
-
 /* Rubric: CSS Animation — headings fade in on page load */
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(8px); }

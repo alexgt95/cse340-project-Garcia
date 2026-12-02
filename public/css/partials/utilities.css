@@ -27,15 +27,3 @@
 body.modal-open {
     overflow: hidden;
 }
-
-.service-rating {
-    margin: 0.25rem 0 0.5rem;
-    color: var(--primary-color, #333);
-    letter-spacing: 0.05em;
-}
-
-.form-demo-note {
-    margin: 0 0 0.75rem;
-    font-size: 0.95rem;
-    opacity: 0.95;
-}
