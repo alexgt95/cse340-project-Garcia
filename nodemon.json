@@ -1,4 +1,4 @@
 {
-  "watch": ["server.js", "src", ".env"],
+  "watch": ["server.js", "app.js", "src", ".env"],
   "ext": "js,ejs,json,sql"
 }
