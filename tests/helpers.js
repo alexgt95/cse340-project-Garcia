@@ -41,19 +41,37 @@ const PASSWORD = 'P@$$w0rd!';
 //   await visit('/account')                       ← without: GET
 const browser = () => {
     let cookie = '';
+    let csrf = '';
     return async (path, form) => {
+        // If POSTing without a CSRF token, GET the page that holds the form first
+        if (form && !csrf) {
+            // Try the POST path first; if 404, try the parent path (e.g. /appointments/1)
+            for (const tryPath of [path, path.replace(/\/[^/]+$/, '')]) {
+                const pre = await fetch(base + tryPath, { headers: { cookie }, redirect: 'manual' });
+                const sc = pre.headers.getSetCookie()[0];
+                if (sc) cookie = sc.split(';')[0];
+                const html = await pre.text();
+                const m = html.match(/name="_csrf" value="([^"]+)"/);
+                if (m) { csrf = m[1]; break; }
+            }
+        }
+        const body = form ? new URLSearchParams({ _csrf: csrf, ...form }) : undefined;
+        csrf = '';
         const res = await fetch(base + path, {
             method: form ? 'POST' : 'GET',
-            headers: { cookie },
-            body: form ? new URLSearchParams(form) : undefined,   // sent like an HTML form
+            headers: { cookie, ...(form ? { 'content-type': 'application/x-www-form-urlencoded' } : {}) },
+            body,
             redirect: 'manual'
         });
         const setCookie = res.headers.getSetCookie()[0];
-        if (setCookie) cookie = setCookie.split(';')[0];          // "connect.sid=..."
+        if (setCookie) cookie = setCookie.split(';')[0];
+        const text = await res.text();
+        const tokenMatch = text.match(/name="_csrf" value="([^"]+)"/);
+        if (tokenMatch) csrf = tokenMatch[1];
         return {
             status: res.status,
             location: res.headers.get('location'),
-            html: (await res.text()).replace(/\s+/g, ' ')        // all spaces → one, like a browser shows it
+            html: text.replace(/\s+/g, ' ')
         };
     };
 };

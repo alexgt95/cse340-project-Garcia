@@ -13,8 +13,10 @@ const errorHandler = (err, req, res, next) => {
     const status = err.status || 500;
     const isServerError = status >= 500;
 
-    // Full details go to the terminal (and Render logs), never to the visitor
     if (isServerError) console.error(err.stack);
+
+    // If headers already left (e.g. mid-stream error), let Express close the socket
+    if (res.headersSent) return next(err);
 
     res.status(status).render('errors/error', {
         title: isServerError ? 'Server Error' : err.message,

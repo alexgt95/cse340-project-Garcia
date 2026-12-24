@@ -28,6 +28,7 @@
                     <% actions.forEach(status => { %>
                         <form class="inline-form" action="/appointments/<%= appointment.id %>/status" method="post"
                               onsubmit="return confirm('Mark this appointment as <%= status %>?')">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                             <input type="hidden" name="status" value="<%= status %>">
                             <label class="visually-hidden" for="note-<%= status %>">Note for <%= status %></label>
                             <input type="text" id="note-<%= status %>" name="note" maxlength="500" placeholder="Note (optional)">

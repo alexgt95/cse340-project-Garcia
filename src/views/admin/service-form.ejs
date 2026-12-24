@@ -5,6 +5,7 @@
             <p class="back-link"><a href="/admin/services">← Back to services</a></p>
             <section class="contact-form-1">
                 <form action="<%= action %>" method="post">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <p>
                         <label for="name">Name:</label>
                         <input type="text" id="name" name="name" required maxlength="100"

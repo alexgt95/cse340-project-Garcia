@@ -52,6 +52,7 @@
                                         <%= user.role %> (you)
                                     <% } else { %>
                                         <form class="inline-form" action="/admin/users/<%= user.id %>/role" method="post">
+                                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                             <label class="visually-hidden" for="role-<%= user.id %>">Role for <%= user.name %></label>
                                             <select id="role-<%= user.id %>" name="role">
                                                 <% roles.forEach(role => { %>

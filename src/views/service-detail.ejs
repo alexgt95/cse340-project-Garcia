@@ -80,6 +80,7 @@
                                     { %>
                                     <form action="/reviews/<%= review.id %>/delete" method="post"
                                         onsubmit="return confirm('Delete this review?')">
+                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                         <button class="review-delete" type="submit">Delete review</button>
                                     </form>
                                     <% } %>
@@ -89,6 +90,7 @@
                                 <% if (currentUser?.role==='client' ) { %>
                                     <form class="contact-form-1" action="/services/<%= service.slug %>/reviews#reviews"
                                         method="post">
+                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                         <h3>
                                             <%= myReview ? 'Edit your review' : 'Write a review' %>
                                         </h3>

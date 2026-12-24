@@ -45,6 +45,7 @@
                                     <td class="admin-actions">
                                         <% nextStatuses[message.status].forEach(status => { %>
                                             <form action="/admin/messages/<%= message.id %>/status" method="post">
+                                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                                 <input type="hidden" name="status" value="<%= status %>">
                                                 <button type="submit"><%= { replied: 'Mark as replied', closed: 'Close' }[status] %></button>
                                             </form>

@@ -9,6 +9,7 @@
                     <p>Only client accounts can book. See the schedule in <a href="/appointments">Appointments</a>.</p>
                 <% } else { %>
                     <form action="/book" method="post">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                         <p>
                             <label for="service_id">Service:</label>
                             <select id="service_id" name="service_id" required

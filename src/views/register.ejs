@@ -5,6 +5,7 @@
             <section class="contact-form-1">
                 <h2 class="primary-heading">Join Jhovanna's Hair Salon</h2>
                 <form action="/register" method="post">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <p>
                         <label for="name">Name:</label>
                         <input type="text" id="name" name="name" autocomplete="name" required maxlength="100"

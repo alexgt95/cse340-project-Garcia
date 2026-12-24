@@ -13,6 +13,8 @@ import {
     showAdminCategories, processNewCategory, processEditCategory, processDeleteCategory
 } from './admin.js';
 import { requireLogin, requireRole } from '../middleware/auth.js';
+import { loginLimiter, formLimiter } from '../middleware/rate-limit.js';
+import { csrfToken, csrfCheck } from '../middleware/csrf.js';
 import {
     contactRules, registerRules, loginRules, serviceRules, categoryRules, reviewRules,
     bookingRules, statusRules, messageStatusRules, roleRules
@@ -26,31 +28,26 @@ const numericId = (req, res, next, id) => (/^\d{1,9}$/.test(id) ? next() : next(
 router.param('id', numericId);
 
 // Public pages
-router.get('/', showHome);
+router.get('/', csrfToken, showHome);
 router.get('/services', showServices);
-router.get('/services/:slug', showServiceDetail);
+router.get('/services/:slug', csrfToken, showServiceDetail);
 
-// Reviews: clients write them; the author or an admin can delete one
-router.post('/services/:slug/reviews', requireRole('client'), reviewRules, processReview);
-router.post('/reviews/:id/delete', requireLogin, processDeleteReview);
+router.post('/services/:slug/reviews', requireRole('client'), csrfCheck, reviewRules, processReview);
+router.post('/reviews/:id/delete', requireLogin, csrfCheck, processDeleteReview);
 
-// Appointments: anyone sees the booking page, clients book,
-// clients cancel their own, stylists and admins confirm/complete/cancel any
-router.get('/book', showBooking);
-router.post('/book', requireRole('client'), bookingRules, processBooking);
+router.get('/book', csrfToken, showBooking);
+router.post('/book', requireRole('client'), csrfCheck, bookingRules, processBooking);
 router.get('/appointments', requireLogin, showAppointments);
-router.get('/appointments/:id', requireLogin, showAppointment);
-router.post('/appointments/:id/status', requireLogin, statusRules, processStatusChange);
+router.get('/appointments/:id', requireLogin, csrfToken, showAppointment);
+router.post('/appointments/:id/status', requireLogin, csrfCheck, statusRules, processStatusChange);
 
-// Contact form
-router.get('/contact', showContact);
-router.post('/contact', contactRules, processContact);
+router.get('/contact', csrfToken, showContact);
+router.post('/contact', csrfCheck, formLimiter, contactRules, processContact);
 
-// Accounts
-router.get('/register', showRegister);
-router.post('/register', registerRules, processRegister);
-router.get('/login', showLogin);
-router.post('/login', loginRules, processLogin);
+router.get('/register', csrfToken, showRegister);
+router.post('/register', csrfCheck, formLimiter, registerRules, processRegister);
+router.get('/login', csrfToken, showLogin);
+router.post('/login', csrfCheck, loginLimiter, loginRules, processLogin);
 router.get('/logout', processLogout);
 router.get('/account', requireLogin, showAccount);
 
@@ -59,23 +56,23 @@ const admin = Router();
 admin.use(requireRole('admin'));
 admin.param('id', numericId);
 
-admin.get('/', showDashboard);
-admin.post('/users/:id/role', roleRules, processRoleChange);
+admin.get('/', csrfToken, showDashboard);
+admin.post('/users/:id/role', csrfCheck, roleRules, processRoleChange);
 
-admin.get('/messages', showMessages);
-admin.post('/messages/:id/status', messageStatusRules, processMessageStatus);
+admin.get('/messages', csrfToken, showMessages);
+admin.post('/messages/:id/status', csrfCheck, messageStatusRules, processMessageStatus);
 
-admin.get('/services', showAdminServices);
-admin.get('/services/new', showNewService);
-admin.post('/services', serviceRules, processNewService);
-admin.get('/services/:id/edit', showEditService);
-admin.post('/services/:id', serviceRules, processEditService);
-admin.post('/services/:id/delete', processDeleteService);
+admin.get('/services', csrfToken, showAdminServices);
+admin.get('/services/new', csrfToken, showNewService);
+admin.post('/services', csrfCheck, serviceRules, processNewService);
+admin.get('/services/:id/edit', csrfToken, showEditService);
+admin.post('/services/:id', csrfCheck, serviceRules, processEditService);
+admin.post('/services/:id/delete', csrfCheck, processDeleteService);
 
-admin.get('/categories', showAdminCategories);
-admin.post('/categories', categoryRules, processNewCategory);
-admin.post('/categories/:id', categoryRules, processEditCategory);
-admin.post('/categories/:id/delete', processDeleteCategory);
+admin.get('/categories', csrfToken, showAdminCategories);
+admin.post('/categories', csrfCheck, categoryRules, processNewCategory);
+admin.post('/categories/:id', csrfCheck, categoryRules, processEditCategory);
+admin.post('/categories/:id/delete', csrfCheck, processDeleteCategory);
 
 router.use('/admin', admin);
 

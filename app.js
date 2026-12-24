@@ -1,12 +1,14 @@
 import express from "express";
 import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
+import helmet from "helmet";
 import path from "path";
 import { fileURLToPath } from "url";
 import routes from "./src/controllers/routes.js";
 import { notFound, errorHandler } from "./src/middleware/errors.js";
 import db from "./src/models/db.js";
 import { addCurrentUser, flash } from "./src/middleware/locals.js";
+import { logger } from "./src/middleware/logger.js";
 
 // In ES Modules __dirname does not exist; we rebuild it
 const __filename = fileURLToPath(import.meta.url);
@@ -26,9 +28,11 @@ app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "src", "views"));
 
 // CSS, images and browser JS are served as-is from public/
-app.use(express.static(path.join(__dirname, "public")));
+app.use(express.static(path.join(__dirname, "public"), { maxAge: "1d" }));
 
-// Reads HTML form submissions into req.body
+app.use(helmet());
+app.use(logger);
+
 app.use(express.urlencoded({ extended: true }));
 
 // Sessions remember who is logged in between requests. The data lives in PostgreSQL
@@ -53,7 +57,17 @@ app.use(
 app.use(addCurrentUser);
 app.use(flash);
 
-// Every page route lives in src/controllers/routes.js
+// Health probes — before the main routes so they never hit session/auth overhead
+app.get("/healthz", (_req, res) => res.send("ok"));
+app.get("/readyz", async (_req, res) => {
+  try {
+    await db.query("SELECT 1");
+    res.send("ok");
+  } catch {
+    res.status(503).send("db unreachable");
+  }
+});
+
 app.use("/", routes);
 
 // Error handling always goes last

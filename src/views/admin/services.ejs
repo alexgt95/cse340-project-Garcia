@@ -36,6 +36,7 @@
                                     <a href="/admin/services/<%= service.id %>/edit">Edit</a>
                                     <form action="/admin/services/<%= service.id %>/delete" method="post"
                                           onsubmit="return confirm('Delete this service for good?')">
+                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                         <button type="submit">Delete</button>
                                     </form>
                                 </td>

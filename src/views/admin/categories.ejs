@@ -8,6 +8,7 @@
             </nav>
             <section class="admin-section">
                 <form class="inline-form" action="/admin/categories" method="post">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <label for="new-category">New category:</label>
                     <input type="text" id="new-category" name="name" required maxlength="50">
                     <button type="submit">Add</button>
@@ -27,6 +28,7 @@
                             <tr>
                                 <td>
                                     <form class="inline-form" action="/admin/categories/<%= category.id %>" method="post">
+                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                         <label class="visually-hidden" for="category-<%= category.id %>">Name of <%= category.name %></label>
                                         <input type="text" id="category-<%= category.id %>" name="name" required maxlength="50"
                                                value="<%= category.name %>">
@@ -37,6 +39,7 @@
                                 <td>
                                     <form action="/admin/categories/<%= category.id %>/delete" method="post"
                                           onsubmit="return confirm('Delete this category?')">
+                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                         <button type="submit" <%= category.service_count > 0 ? 'disabled' : '' %>>Delete</button>
                                     </form>
                                 </td>

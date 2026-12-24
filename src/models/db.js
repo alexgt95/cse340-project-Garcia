@@ -1,13 +1,19 @@
 import { Pool } from 'pg';
 
-// One shared pool of connections for the whole app.
-// DB_URL comes from .env locally and from Render's settings in production.
 const pool = new Pool({
-    connectionString: process.env.DB_URL
+    connectionString: process.env.DB_URL,
+    // Neon free tier sleeps after 5 min of inactivity; first query after wake-up
+    // can take 2–4 s while the compute spins up. 10 s covers that comfortably.
+    connectionTimeoutMillis: 10_000,
+    statement_timeout: 30_000,
 });
 
-// Runs several queries as one unit: if any of them fails, none is saved (ROLLBACK).
-// All the queries must use the client it hands you, not the pool.
+// A Pool emits 'error' when an idle connection is dropped by the server (Neon
+// scale-to-zero, network blip). Without this listener the process crashes.
+pool.on('error', (err) => {
+    console.error('Unexpected idle-client error', err.message);
+});
+
 const transaction = async (work) => {
     const client = await pool.connect();
     try {
@@ -19,7 +25,7 @@ const transaction = async (work) => {
         await client.query('ROLLBACK');
         throw err;
     } finally {
-        client.release();
+        client.release(true);
     }
 };
 
