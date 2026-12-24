@@ -174,7 +174,13 @@ const processEditService = async (req, res, next) => {
     }
 
     try {
-        await updateService(service.id, matchedData(req));
+        const data = matchedData(req);
+        data.updated_at = req.body.updated_at;
+        const saved = await updateService(service.id, data);
+        if (saved === false) {
+            req.flash('error', 'Someone else edited this service a moment ago. Please review and try again.');
+            return res.redirect(`/admin/services/${service.id}/edit`);
+        }
     } catch (err) {
         if (err.code !== UNIQUE_VIOLATION) throw err;
         return renderServiceForm(res, { ...form, status: 400, errors: { name: { msg: 'Another service already has this name.' } } });

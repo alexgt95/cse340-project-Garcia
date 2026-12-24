@@ -61,10 +61,11 @@ const getServicesForAdmin = async () => {
     return result.rows;
 };
 
-// One service by id (active or not) with its prices, or undefined
+// One service by id (active or not) with its prices and updated_at (for optimistic lock)
 const getServiceById = async (id) => {
     const sql = `
         SELECT s.id, s.name, s.category_id, s.description, s.duration_minutes, s.image_url, s.is_active,
+               s.updated_at,
                json_object_agg(p.hair_length, p.price) AS prices
         FROM services s
         JOIN service_prices p ON p.service_id = s.id
@@ -98,16 +99,20 @@ const createService = (data) => transaction(async (client) => {
     await savePrices(client, result.rows[0].id, data);
 });
 
-// Changes a service and its prices, all or nothing
+// Changes a service and its prices, all or nothing.
+// updated_at acts as an optimistic lock: if someone else saved between the GET
+// and this POST, the WHERE clause matches 0 rows and false is returned.
 const updateService = (id, data) => transaction(async (client) => {
-    await client.query(`
+    const result = await client.query(`
         UPDATE services
         SET category_id = $2, name = $3, slug = $4, description = $5,
             duration_minutes = $6, image_url = $7, is_active = $8, updated_at = NOW()
-        WHERE id = $1`,
+        WHERE id = $1 AND updated_at = $9`,
         [id, data.category_id, data.name, slugify(data.name), data.description,
-         data.duration_minutes, data.image_url, data.is_active]);
+         data.duration_minutes, data.image_url, data.is_active, data.updated_at]);
+    if (result.rowCount === 0) return false;
     await savePrices(client, id, data);
+    return true;
 });
 
 // Deletes a service; its prices go with it (ON DELETE CASCADE)

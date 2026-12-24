@@ -1,6 +1,6 @@
 import { validationResult, matchedData } from 'express-validator';
 import { getAllServices, getServiceBySlug, getCategories } from '../models/services.js';
-import { getReviewsForService, getReviewById, saveReview, deleteReview } from '../models/reviews.js';
+import { getReviewsForService, getAverageRating, getReviewById, saveReview, deleteReview } from '../models/reviews.js';
 
 // GET /services  and  /services?category=color
 const showServices = async (req, res) => {
@@ -18,21 +18,24 @@ const showServices = async (req, res) => {
     });
 };
 
-// Renders a service page with its reviews. Also used to show review form errors.
 const renderServiceDetail = async (req, res, service, { status = 200, values, errors = {} } = {}) => {
-    const reviews = await getReviewsForService(service.id);
-    const myReview = reviews.find((review) => review.user_id === req.session.user?.id);
-    const average = reviews.length
-        ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
-        : null;
+    const cursor = req.query.cursor ? Number(req.query.cursor) : null;
+    const [reviewPage, stats] = await Promise.all([
+        getReviewsForService(service.id, cursor),
+        getAverageRating(service.id)
+    ]);
+    const myReview = reviewPage.rows.find((review) => review.user_id === req.session.user?.id);
 
     res.status(status).render('service-detail', {
         title: service.name,
         service,
-        reviews,
-        average,
+        reviews: reviewPage.rows,
+        average: stats.average,
+        reviewCount: stats.total,
+        hasMore: reviewPage.hasMore,
+        nextCursor: reviewPage.nextCursor,
         myReview,
-        values: values ?? myReview ?? {},   // the form starts with your review, if you wrote one
+        values: values ?? myReview ?? {},
         errors
     });
 };

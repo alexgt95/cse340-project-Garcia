@@ -14,11 +14,13 @@ const TIME_SLOTS = Array.from({ length: 18 }, (_, i) =>
 
 // Shared start of every appointment query. Our own fixed text, so ${} is safe here.
 const APPOINTMENT_SELECT = `
-    SELECT a.id, a.client_id, a.hair_length, a.price, a.starts_at, a.notes, a.status,
-           s.name AS service_name, u.name AS client_name, u.email AS client_email
+    SELECT a.id, a.client_id, a.stylist_id, a.hair_length, a.price, a.starts_at, a.notes, a.status,
+           s.name AS service_name, u.name AS client_name, u.email AS client_email,
+           st.name AS stylist_name
     FROM appointments a
     JOIN services s ON s.id = a.service_id
-    JOIN users u ON u.id = a.client_id`;
+    JOIN users u ON u.id = a.client_id
+    LEFT JOIN users st ON st.id = a.stylist_id`;
 
 // One client's appointments, newest first
 const getAppointmentsForClient = async (clientId) => {

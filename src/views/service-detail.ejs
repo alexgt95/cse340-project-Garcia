@@ -50,12 +50,12 @@
 
         <section id="reviews" class="reviews">
             <h2>Reviews</h2>
-            <% if (reviews.length===0) { %>
+            <% if (reviewCount === 0) { %>
                 <p>No reviews yet.</p>
                 <% } else { %>
                     <p class="review-summary">
-                        <%= average.toFixed(1) %> out of 5 stars · <%= reviews.length %>
-                                <%= reviews.length===1 ? 'review' : 'reviews' %>
+                        <%= average.toFixed(1) %> out of 5 stars · <%= reviewCount %>
+                                <%= reviewCount === 1 ? 'review' : 'reviews' %>
                     </p>
                     <% } %>
 
@@ -86,6 +86,10 @@
                                     <% } %>
                             </article>
                             <% }) %>
+
+                                <% if (hasMore) { %>
+                                    <p><a href="/services/<%= service.slug %>?cursor=<%= nextCursor %>#reviews">Show more reviews</a></p>
+                                <% } %>
 
                                 <% if (currentUser?.role==='client' ) { %>
                                     <form class="contact-form-1" action="/services/<%= service.slug %>/reviews#reviews"
